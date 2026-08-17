@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Mathematical Art</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050505;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: sans-serif;
+        }
+        canvas {
+            display: block;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+        .controls-hint {
+            position: absolute;
+            bottom: 20px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            pointer-events: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+    <div class="controls-hint">حرك الماوس لتغيير الحركة والتفاعل مع الشكل</div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let angle = 0;
+        let mouseX = width / 2;
+        let mouseY = height / 2;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function draw() {
+            // خلفية مع تأثير التلاشي التدريجي للحصول على مسار متألق
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+
+            const numPetals = 12;
+            const radius = Math.min(width, height) * 0.25;
+            const dynamicScale = 0.5 + (mouseX / width);
+
+            ctx.lineWidth = 1.5;
+            // تأثير التوهج الضوئي
+            ctx.shadowBlur = 12;
+
+            for (let i = 0; i < numPetals; i++) {
+                ctx.rotate((Math.PI * 2) / numPetals);
+
+                ctx.beginPath();
+                for (let t = 0; t < Math.PI * 2; t += 0.02) {
+                    const r = radius * Math.sin(6 * t + angle) * dynamicScale;
+                    const x = r * Math.cos(t + angle * 0.5);
+                    const y = r * Math.sin(t + angle * 0.5);
+
+                    // التدرج في الألوان على النمط العصبي/المضيء
+                    const hue = (angle * 50 + t * 50 + i * 20) % 360;
+                    ctx.strokeStyle = `hsl(${hue}, 100%, 65%)`;
+                    ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+
+                    if (t === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            angle += 0.008;
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
+
